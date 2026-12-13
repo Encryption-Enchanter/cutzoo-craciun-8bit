@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>CUTZOO: Crăciun 8-bit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #e9eef8;
+        --ink: #131a33;
+        --muted: #4a5878;
+        --frame: #2a3566;
+        --panel: #131c42;
+        --panel-ink: #eef2ff;
+        --btn: #1d2a52;
+        --btn-ink: #eef2ff;
+        --accent: #d42426;
+        --gold: #c9930a;
+        --wolf: #c85a1a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060a20;
+          --ink: #eef2ff;
+          --muted: #93a3cc;
+          --frame: #33407a;
+          --panel: #0d1434;
+          --panel-ink: #eef2ff;
+          --btn: #1d2a52;
+          --btn-ink: #eef2ff;
+          --accent: #e03036;
+          --gold: #f2c230;
+          --wolf: #e8762c;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "VT323", "Courier New", monospace;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 18px 14px 26px;
+      }
+      h1 {
+        margin: 2px 0 0;
+        text-align: center;
+        font-size: clamp(30px, 6.5vw, 46px);
+        font-weight: 400;
+        letter-spacing: 1px;
+        line-height: 1.05;
+      }
+      .sub {
+        text-align: center;
+        color: var(--muted);
+        font-size: clamp(19px, 4.4vw, 24px);
+        margin: 4px 0 14px;
+      }
+      .screen {
+        border: 4px solid var(--frame);
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0b1035;
+        box-shadow: 0 10px 34px rgba(6, 10, 40, 0.35), inset 0 0 0 2px rgba(0,0,0,0.35);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        cursor: pointer;
+      }
+      .controls {
+        margin-top: 14px;
+        background: var(--panel);
+        color: var(--panel-ink);
+        border: 3px solid var(--frame);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+      }
+      .controls button {
+        font-family: "Press Start 2P", monospace;
+        font-size: 11px;
+        line-height: 1;
+        color: var(--btn-ink);
+        background: var(--btn);
+        border: 0;
+        border-radius: 8px;
+        padding: 13px 14px;
+        min-height: 44px;
+        cursor: pointer;
+        box-shadow: inset 0 -4px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.14);
+      }
+      .controls button:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.35); }
+      #playBtn { background: var(--accent); min-width: 128px; }
+      .song {
+        flex: 1 1 180px;
+        min-width: 160px;
+      }
+      .song .lbl {
+        font-family: "Press Start 2P", monospace;
+        font-size: 8px;
+        color: #93a3cc;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .song .name { font-size: 24px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vol {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Press Start 2P", monospace;
+        font-size: 8px;
+        color: #93a3cc;
+      }
+      .vol input[type="range"] { width: 110px; accent-color: var(--gold); min-height: 36px; }
+      .hint {
+        text-align: center;
+        color: var(--muted);
+        font-size: 19px;
+        margin: 10px 0 0;
+      }
+      footer { text-align: center; margin-top: 18px; }
+      .motto {
+        font-family: "Press Start 2P", monospace;
+        font-size: 9px;
+        color: var(--wolf);
+        letter-spacing: 0.5px;
+        line-height: 1.7;
+      }
+      .crew { color: var(--muted); font-size: 19px; margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CUTZOO: Crăciun 8-bit</h1>
+      <p class="sub">Crăciun fericit, gașcă! Orășelul sub zăpadă — brad, colindători și colinde 8-bit, ca pe HC-91.</p>
+
+      <div class="screen">
+        <canvas id="scene" width="480" height="270" role="img"
+          aria-label="Scenă pixel-art de Crăciun: orășel înzăpezit noaptea, brad mare cu luminițe, colindători, gașca CUTZOO lângă brad și Moș Crăciun traversând cerul cu sania."></canvas>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" type="button" aria-label="Pornește sau oprește muzica">&#9654; PLAY</button>
+        <button id="prevBtn" type="button" aria-label="Melodia anterioară">&lt;&lt;</button>
+        <button id="nextBtn" type="button" aria-label="Melodia următoare">&gt;&gt;</button>
+        <div class="song">
+          <span class="lbl">MELODIE</span>
+          <span class="name" id="songName">&#9834; Jingle Bells</span>
+        </div>
+        <label class="vol">VOLUM
+          <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Volum" />
+        </label>
+      </div>
+
+      <p class="hint">Pont: apasă PLAY sau atinge scena — muzica pornește la primul click, cum cere browserul. Melodiile se repetă în buclă.</p>
+
+      <footer>
+        <div class="motto">Hunt the story. Fear the silence.</div>
+        <div class="crew">Gașca CUTZOO — Radu, Sofia, Vlad și Muse, la brad.</div>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+      /* ============ SCENA PIXEL-ART (480x270, stil HC-91) ============ */
+      var canvas = document.getElementById("scene");
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      var W = 480, H = 270, GROUND = 246;
+
+      function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+      function mulberry(seed) {
+        return function () {
+          seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* ---------- Sprite-uri din harti de pixeli ---------- */
+      function makeSprite(rows, pal) {
+        var c = document.createElement("canvas");
+        c.width = rows[0].length; c.height = rows.length;
+        var g = c.getContext("2d");
+        for (var y = 0; y < rows.length; y++) {
+          var row = rows[y];
+          for (var x = 0; x < row.length; x++) {
+            var col = pal[row.charAt(x)];
+            if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+          }
+        }
+        return c;
+      }
+
+      /* Radu — varcolac portocaliu, ochelari, fular rosu (20x24) */
+      var RADU = makeSprite([
+        "..OO............OO..",
+        ".ODDO..........ODDO.",
+        ".OOOOOOOOOOOOOOOOOO.",
+        "OOOOOOOOOOOOOOOOOOOO",
+        "OOOOOOOOOOOOOOOOOOOO",
+        "OOOOGGGGOOOGGGGOOOOO",
+        "OOGGGLKGGGGGKLGGGOOO",
+        "OOOOGGGGOOOGGGGOOOOO",
+        "OOOOOOOCCCCCCOOOOOOO",
+        "OOOOOOOCCKKCCOOOOOOO",
+        "OOOOOOOCWCCCCOOOOOOO",
+        "OOOOOOOODDDDOOOOOOOO",
+        "..RRRRRRRRRRRRRRRR..",
+        "..RRRRRRRRRRRRRRRR..",
+        "OOOBRRRRBBBBBBBBBOOO",
+        "OOOBRWWRBBBBBBBBBOOO",
+        "OOOBRRRRBBBBBBBBBOOO",
+        "OOOBBBBBBBbBBBBBBOOO",
+        "OOOBBBBBBBbBBBBBBOOO",
+        "OOOBBBBBBBbBBBBBBOOO",
+        "....bbbbb..bbbbb....",
+        "....bbbbb..bbbbb....",
+        "....bbbbb..bbbbb....",
+        "...KKKKKKKKKKKKKK...",
+        "...KKKKKKKKKKKKKK..."
+      ], { O: "#e8762c", D: "#b4500f", C: "#ffe3b3", K: "#23232b", G: "#f2f6fb", L: "#dff3ff", W: "#ffffff", R: "#d42426", B: "#274b73", b: "#16283f" });
+
+      /* Sofia — par lung blond, caciula deschisa, ruj rosu, cercel auriu (16x24) */
+      var SOFIA = makeSprite([
+        ".......WW.......",
+        ".....WWWWWW.....",
+        "....WWWWWWWW....",
+        "...WWWWWWWWWW...",
+        "...wwwwwwwwww...",
+        "..HHHHHHHHHHHH..",
+        "..HHSSSSSSSSHH..",
+        "..HHSSSSSSSSHH..",
+        "..HHSESSSSESHH..",
+        "..HHSSSSSSSSHH.A",
+        "..HHSSRRRRSSHH.A",
+        "..HHSSSRRSSSHH.A",
+        ".HHHCCCCCCCCHHAA",
+        ".HHHCCCCCCCCHHH.",
+        ".HHHCCCCCCCCHHH.",
+        ".HHHCCCCCCCCHHH.",
+        ".HHHCCCCCCCCHHH.",
+        ".HHHCCCCCCCCHHH.",
+        ".HHHCCCCCCCCHHH.",
+        "..HHCCCCCCCCHH..",
+        "....KKK..KKK....",
+        "....KKK..KKK....",
+        "....KKK..KKK....",
+        "...KKKK..KKKK..."
+      ], { H: "#f7dc6f", S: "#ffd9b8", W: "#fbf7ee", w: "#d9cfba", R: "#e02030", E: "#33302e", A: "#f2c230", C: "#8e2434", K: "#23232b" });
+
+      /* Vlad — caciula turcoaz, palton verde, felinar (16x24) */
+      var VLAD = makeSprite([
+        "....TTTTTTTT....",
+        "...TTTTTTTTTT...",
+        "...tttttttttt...",
+        "....SSSSSSSS....",
+        "....SSSSSSSS....",
+        "....SESSSSES....",
+        "....SSSSSSSS....",
+        "....SSDDDDSS....",
+        ".....DDDDDD.....",
+        "...GGGGGGGGGG...",
+        "..GGGGGGGGGGGG..",
+        "..GGGGGGGGGGGG..",
+        "..GGGGGGGGGG.KK.",
+        "..GGGGGGGGGG.YK.",
+        "..GGGGGGGGGG.YK.",
+        "..GGGGGGGGGG.KK.",
+        "...GGGGGGGGGG...",
+        "...GGGGGGGGGG...",
+        "...GGGGGGGGGG...",
+        "....PPP..PPP....",
+        "....PPP..PPP....",
+        "....PPP..PPP....",
+        "...KKKK..KKKK...",
+        "...KKKK..KKKK..."
+      ], { T: "#2a7f8c", t: "#1f6270", S: "#f0c08a", E: "#2e2a26", D: "#4a3220", G: "#2e7d4f", K: "#23232b", P: "#3a3f4a", Y: "#ffd94d" });
+
+      /* Muse — magician mic, plutitor (14x16) */
+      var MUSE = makeSprite([
+        ".......V......",
+        "......VVV.....",
+        ".....VVVVV....",
+        "....VVVVVVV...",
+        "...AAAAAAAAA..",
+        "..VVVVVVVVVV..",
+        "...PPPPPPPP..*",
+        "...PEPPPEP...W",
+        "...PPPPPPPP..W",
+        "..VVVVVVVVVV..",
+        ".VVVVVVVVVVVW.",
+        ".VVvVVVVVVvV...",
+        "..VVVVVVVVVV..",
+        "...VVVVVVVV...",
+        "....VVVVVV....",
+        "....V....V...."
+      ], { V: "#7b5cd6", v: "#5a3fb0", A: "#f2c230", P: "#ffe9d6", E: "#3a2a4a", W: "#8a5a2b", "*": "#ffe066" });
+
+      /* Colindator generic (12x16), paleta se schimba */
+      var CAROLER_ROWS = [
+        "....HHHH....",
+        "...HHHHHH...",
+        "...HHHHHH...",
+        "...SSSSSS...",
+        "...SESSES...",
+        "...SSSSSS...",
+        "...SSMMSS...",
+        "..CCCCCCCC..",
+        ".CCCCCCCCCC.",
+        ".CCCWWWWCCC.",
+        ".CCCWWWWCCC.",
+        "..CCCCCCCC..",
+        "..CCCCCCCC..",
+        "...PP..PP...",
+        "...PP..PP...",
+        "..BBB..BBB.."
+      ];
+      function caroler(hat, coat) {
+        return makeSprite(CAROLER_ROWS, { H: hat, S: "#f2c894", E: "#2e2a26", M: "#a33b32", C: coat, W: "#f7f3e8", P: "#3a3f4a", B: "#23232b" });
+      }
+      var CAROLERS = [
+        { img: caroler("#d42426", "#2e7d4f"), x: 22, ph: 0.0 },
+        { img: caroler("#274b73", "#7b3fa0"), x: 50, ph: 1.7 },
+        { img: caroler("#c9930a", "#8e2434"), x: 78, ph: 3.4 }
+      ];
+
+      /* ---------- Elemente de decor generate cu seed ---------- */
+      var rng = mulberry(20261225);
+      var stars = [];
+      for (var i = 0; i < 110; i++) stars.push({ x: rng() * W, y: rng() * 165, s: rng() < 0.18 ? 2 : 1, ph: rng() * 6.28 });
+      var chimneys = [];
+      var houses = [
+        { x: 4,   w: 56, h: 46, wall: "#5a4632", roof: "#7a2e2e", seed: 11 },
+        { x: 68,  w: 44, h: 36, wall: "#4a3a55", roof: "#5d2b3a", seed: 23 },
+        { x: 292, w: 58, h: 48, wall: "#54432e", roof: "#6e2a2a", seed: 37 },
+        { x: 360, w: 46, h: 38, wall: "#3d4a5c", roof: "#59303e", seed: 41 },
+        { x: 416, w: 58, h: 46, wall: "#5c4630", roof: "#723232", seed: 53 }
+      ];
+      houses.forEach(function (hs) { chimneys.push({ x: hs.x + hs.w - 14, y: 208 - hs.h - 14 }); });
+
+      /* Luminite pe brad */
+      var treeLights = [];
+      (function () {
+        var r = mulberry(777);
+        var tiers = [ { y: 128, w: 26 }, { y: 150, w: 44 }, { y: 172, w: 62 }, { y: 194, w: 80 }, { y: 214, w: 94 } ];
+        tiers.forEach(function (tier) {
+          var n = Math.floor(tier.w / 7);
+          for (var k = 0; k < n; k++) {
+            treeLights.push({
+              x: 140 + (r() * 2 - 1) * (tier.w / 2 - 3),
+              y: tier.y + r() * 14 - 4,
+              c: ["#ff5252", "#ffd94d", "#4dd0e1", "#ff8ac2", "#7be495"][Math.floor(r() * 5)],
+              ph: r() * 6.28
+            });
+          }
+        });
+      })();
+
+      /* ---------- Particule ---------- */
+      var flakes = [];
+      for (var f = 0; f < 140; f++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() < 0.25 ? 2 : 1, sp: 9 + Math.random() * 20, ph: Math.random() * 6.28 });
+      var smokes = [], notes = [], sparks = [], trail = [];
+      var noteTimer = 0, smokeTimer = 0, sparkTimer = 0;
+
+      /* ---------- Moș Crăciun ---------- */
+      var santa = { active: false, x: -120, wait: 2.5 };
+
+      function drawSky(t) {
+        var bands = ["#070d2b", "#0a1233", "#0d173d", "#111d49", "#16255a", "#1c2f6b"];
+        for (var i = 0; i < bands.length; i++) px(0, i * 35, W, 35, bands[i]);
+        px(0, 205, W, 65, "#1c2f6b");
+        for (var s = 0; s < stars.length; s++) {
+          var st = stars[s];
+          var a = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + st.ph));
+          ctx.globalAlpha = a;
+          px(st.x, st.y, st.s, st.s, "#f4f7ff");
+        }
+        ctx.globalAlpha = 1;
+        /* Luna plina */
+        var mx = 428, my = 36;
+        var glow = ctx.createRadialGradient(mx, my, 4, mx, my, 34);
+        glow.addColorStop(0, "rgba(247,234,208,0.30)"); glow.addColorStop(1, "rgba(247,234,208,0)");
+        ctx.fillStyle = glow; ctx.fillRect(mx - 34, my - 34, 68, 68);
+        for (var yy = -13; yy <= 13; yy++) {
+          var half = Math.floor(Math.sqrt(169 - yy * yy));
+          px(mx - half, my + yy, half * 2, 1, "#f7ead0");
+        }
+        px(mx - 6, my - 4, 4, 3, "#e6d5ae"); px(mx + 4, my + 3, 5, 4, "#e6d5ae"); px(mx - 2, my + 7, 3, 2, "#e6d5ae");
+      }
+
+      function drawHills() {
+        ctx.fillStyle = "#13224d";
+        ctx.beginPath(); ctx.moveTo(0, 208);
+        for (var x = 0; x <= W; x += 16) ctx.lineTo(x, 196 - Math.sin(x * 0.021) * 9 - Math.sin(x * 0.007) * 5);
+        ctx.lineTo(W, 208); ctx.closePath(); ctx.fill();
+        px(0, 204, W, 4, "#dfe9f5");
+        /* brazi indepartati */
+        var xs = [30, 96, 205, 262, 340, 402, 458];
+        for (var i = 0; i < xs.length; i++) {
+          var bx = xs[i], by = 200 - Math.sin(bx * 0.021) * 9 - Math.sin(bx * 0.007) * 5;
+          px(bx - 1, by - 2, 2, 4, "#0d1838");
+          px(bx - 5, by - 8, 10, 3, "#0d1838"); px(bx - 4, by - 11, 8, 3, "#0d1838"); px(bx - 2, by - 14, 4, 3, "#0d1838");
+        }
+      }
+
+      function drawHouse(hs, t, idx) {
+        var base = 210, top = base - hs.h;
+        var r = mulberry(hs.seed);
+        px(hs.x, top + 12, hs.w, hs.h - 12, hs.wall);
+        /* acoperis in trepte + zapada */
+        for (var i = 0; i < 6; i++) {
+          var wdt = hs.w + 8 - i * 4;
+          px(hs.x + (hs.w - wdt) / 2, top + 10 - i * 2, wdt, 2, hs.roof);
+          px(hs.x + (hs.w - wdt) / 2, top + 10 - i * 2, wdt, 1, "#eef4fc");
+        }
+        /* cos */
+        px(hs.x + hs.w - 14, top - 4, 6, 10, "#4c3a30");
+        px(hs.x + hs.w - 15, top - 5, 8, 2, "#eef4fc");
+        /* usa + coronita */
+        px(hs.x + hs.w / 2 - 4, base - 14, 8, 14, "#33241a");
+        px(hs.x + hs.w / 2 - 2, base - 12, 4, 4, "#2e7d4f");
+        px(hs.x + hs.w / 2 - 1, base - 11, 2, 2, "#d42426");
+        /* ferestre calde */
+        var wins = [hs.x + 6, hs.x + hs.w - 12];
+        for (var k = 0; k < wins.length; k++) {
+          var lit = r() > 0.22;
+          var fl = 0.85 + 0.15 * Math.sin(t * 2 + hs.seed + k * 2.4);
+          ctx.globalAlpha = lit ? fl : 1;
+          px(wins[k], top + 20, 7, 9, lit ? "#ffd94d" : "#1a2440");
+          ctx.globalAlpha = 1;
+          px(wins[k] + 3, top + 20, 1, 9, "#4c3a30");
+          px(wins[k], top + 24, 7, 1, "#4c3a30");
+          px(wins[k] - 1, top + 29, 9, 1, "#eef4fc");
+        }
+        /* instalatie pe o casa */
+        if (idx === 3) {
+          var cols = ["#ff5252", "#ffd94d", "#4dd0e1", "#7be495"];
+          for (var d = 0; d < 9; d++) {
+            var on = Math.sin(t * 3 + d * 1.3) > -0.3;
+            if (on) px(hs.x + 2 + d * 5, top + 12 + Math.abs(d - 4) * -0 + 2, 2, 2, cols[d % 4]);
+          }
+        }
+      }
+
+      function drawGround(t) {
+        px(0, 208, W, 62, "#dfe9f5");
+        px(0, 208, W, 2, "#f6faff");
+        var r = mulberry(99);
+        ctx.fillStyle = "#c9d8ee";
+        for (var i = 0; i < 14; i++) {
+          var ex = r() * W, ey = 214 + r() * 50, ew = 14 + r() * 30;
+          ctx.beginPath(); ctx.ellipse(ex, ey, ew, 3, 0, 0, 7); ctx.fill();
+        }
+        for (var s = 0; s < 26; s++) {
+          var sx = (s * 67) % W, sy = 214 + ((s * 41) % 50);
+          if (Math.sin(t * 2 + s * 1.9) > 0.55) px(sx, sy, 1, 1, "#ffffff");
+        }
+      }
+
+      function drawTree(t) {
+        var cx = 140;
+        px(cx - 4, 222, 8, 24, "#5a3a22");
+        var tiers = [ { y: 118, w: 30 }, { y: 140, w: 48 }, { y: 162, w: 66 }, { y: 184, w: 82 }, { y: 204, w: 96 } ];
+        for (var i = 0; i < tiers.length; i++) {
+          var tier = tiers[i];
+          for (var row = 0; row < 24; row += 2) {
+            var wdt = 6 + (tier.w - 6) * (row / 24);
+            px(cx - wdt / 2, tier.y + row, wdt, 2, row % 4 === 0 ? "#1e6b3a" : "#1a5c31");
+            px(cx + wdt / 4, tier.y + row, wdt / 4, 2, "#17572e");
+          }
+          px(cx - tier.w / 2, tier.y + 22, tier.w, 1, "#eef4fc");
+        }
+        /* ghirlanda */
+        for (var gDot = 0; gDot < 30; gDot++) {
+          var gy = 132 + gDot * 3.6, gw = 10 + (gy - 118) * 0.62;
+          px(cx + Math.sin(gDot * 0.9) * gw * 0.5, gy, 1, 1, "#f2c230");
+        }
+        /* luminite care clipesc */
+        for (var L = 0; L < treeLights.length; L++) {
+          var li = treeLights[L];
+          var on = Math.sin(t * 2.6 + li.ph) > -0.25;
+          if (on) {
+            ctx.fillStyle = li.c;
+            ctx.globalAlpha = 0.28; ctx.fillRect(li.x - 1, li.y - 1, 3, 3);
+            ctx.globalAlpha = 1; ctx.fillRect(li.x, li.y, 1, 1);
+          } else {
+            px(li.x, li.y, 1, 1, "#0f3d20");
+          }
+        }
+        /* steaua din varf */
+        var pulse = 0.22 + 0.12 * Math.sin(t * 2.2);
+        var sg = ctx.createRadialGradient(cx, 110, 1, cx, 110, 16);
+        sg.addColorStop(0, "rgba(255,217,77," + pulse + ")"); sg.addColorStop(1, "rgba(255,217,77,0)");
+        ctx.fillStyle = sg; ctx.fillRect(cx - 16, 94, 32, 32);
+        px(cx - 1, 103, 3, 13, "#ffd94d"); px(cx - 5, 107, 11, 3, "#ffd94d");
+        px(cx - 3, 105, 7, 7, "#ffd94d"); px(cx, 108, 1, 1, "#fff3b0");
+        /* cadouri */
+        px(102, 236, 13, 10, "#d42426"); px(108, 236, 2, 10, "#f2c230"); px(102, 240, 13, 2, "#f2c230");
+        px(166, 238, 11, 8, "#2a7f8c"); px(171, 238, 2, 8, "#ffd94d"); px(166, 241, 11, 2, "#ffd94d");
+        px(120, 240, 9, 6, "#c9930a"); px(124, 240, 1, 6, "#d42426");
+      }
+
+      function drawSnowman() {
+        var x = 330;
+        function ball(cx, cy, r, c) {
+          for (var yy = -r; yy <= r; yy++) {
+            var half = Math.floor(Math.sqrt(r * r - yy * yy));
+            px(cx - half, cy + yy, half * 2, 1, c);
+          }
+        }
+        ball(x, 236, 10, "#f6faff"); ball(x, 220, 8, "#f6faff"); ball(x, 207, 6, "#ffffff");
+        px(x - 1, 205, 1, 1, "#23232b"); px(x + 2, 205, 1, 1, "#23232b");
+        px(x + 1, 208, 5, 1, "#e8762c"); px(x + 1, 209, 3, 1, "#e8762c");
+        px(x - 6, 216, 12, 2, "#d42426"); px(x + 3, 218, 3, 5, "#d42426");
+        px(x - 13, 214, 6, 1, "#5a3a22"); px(x - 14, 211, 1, 3, "#5a3a22");
+        px(x + 8, 214, 6, 1, "#5a3a22"); px(x + 13, 211, 1, 3, "#5a3a22");
+        px(x - 4, 196, 9, 2, "#274b73"); px(x - 3, 190, 7, 6, "#274b73");
+      }
+
+      function drawLamp(x, t) {
+        px(x, 210, 2, 36, "#23232b");
+        px(x - 2, 206, 6, 3, "#23232b");
+        var fl = 0.85 + 0.15 * Math.sin(t * 7 + x);
+        var g = ctx.createRadialGradient(x + 1, 212, 1, x + 1, 212, 17);
+        g.addColorStop(0, "rgba(255,217,77," + (0.35 * fl) + ")"); g.addColorStop(1, "rgba(255,217,77,0)");
+        ctx.fillStyle = g; ctx.fillRect(x - 16, 196, 34, 34);
+        px(x - 1, 209, 4, 5, "#ffd94d");
+      }
+
+      function drawDeer(x, y, ph, lead) {
+        var B = "#8a5a2b", b = "#6e4520", K = "#23232b";
+        px(x, y + 3, 11, 4, B); px(x, y + 2, 11, 2, B);
+        px(x + 10, y, 3, 4, B); px(x + 12, y - 2, 5, 3, B); px(x + 16, y - 1, 2, 2, B);
+        px(x + 12, y - 5, 1, 3, b); px(x + 11, y - 5, 2, 1, b); px(x + 14, y - 4, 1, 2, b); px(x + 15, y - 5, 2, 1, b);
+        px(x + 14, y - 1, 1, 1, K);
+        var s = Math.sin(ph) > 0;
+        px(x + 1, y + 7, 2, 3, b); px(x + 3, y + 7 + (s ? 1 : 0), 2, 2, b);
+        px(x + 8, y + 7, 2, 3, b); px(x + 6, y + 7 + (s ? 0 : 1), 2, 2, b);
+        px(x - 1, y + 2, 2, 2, b);
+        if (lead) {
+          ctx.fillStyle = "rgba(255,60,60,0.25)";
+          ctx.beginPath(); ctx.arc(x + 18, y, 4, 0, 7); ctx.fill();
+          px(x + 17, y - 1, 2, 2, "#ff3b30");
+        }
+      }
+
+      function drawSanta(t) {
+        var x = santa.x, y = 46 + Math.sin(t * 1.6) * 3;
+        /* hamuri */
+        px(x + 22, y + 2, 62, 1, "#c9930a");
+        drawDeer(x + 58, y - 2, t * 11, true);
+        drawDeer(x + 34, y + 1, t * 11 + 2, false);
+        /* sac cu cadouri */
+        px(x + 1, y - 4, 7, 7, "#2e7d4f"); px(x + 2, y - 6, 5, 3, "#2e7d4f"); px(x + 3, y - 6, 2, 2, "#d42426");
+        /* Mosul */
+        px(x + 9, y - 7, 6, 8, "#d42426");
+        px(x + 10, y - 12, 5, 5, "#ffd9b8");
+        px(x + 10, y - 9, 5, 3, "#ffffff");
+        px(x + 10, y - 13, 5, 2, "#d42426"); px(x + 9, y - 11, 7, 1, "#ffffff"); px(x + 15, y - 14, 2, 2, "#ffffff");
+        px(x + 9, y - 2, 6, 1, "#23232b"); px(x + 11, y - 2, 2, 1, "#f2c230");
+        var wv = Math.sin(t * 3.2) > 0 ? -1 : 0;
+        px(x + 15, y - 8 + wv, 2, 3, "#d42426"); px(x + 15, y - 10 + wv, 2, 2, "#ffd9b8");
+        /* sania */
+        px(x, y + 2, 20, 5, "#b01e24"); px(x, y + 2, 20, 1, "#f7f3e8");
+        px(x + 18, y - 1, 3, 4, "#b01e24"); px(x + 19, y - 2, 2, 2, "#f2c230");
+        px(x - 2, y + 8, 26, 1, "#f2c230"); px(x + 22, y + 6, 2, 2, "#f2c230");
+        px(x, y + 7, 1, 1, "#f2c230"); px(x + 18, y + 7, 1, 1, "#f2c230");
+      }
+
+      function drawNote(x, y, c, a) {
+        ctx.globalAlpha = a;
+        px(x, y + 4, 3, 2, c); px(x + 2, y - 2, 1, 6, c); px(x + 3, y - 2, 2, 2, c);
+        ctx.globalAlpha = 1;
+      }
+
+      function label(text, cx, y, size) {
+        ctx.font = (size || 5) + "px 'Press Start 2P', monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#0a0f24";
+        ctx.fillText(text, cx, y + 1);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(text, cx, y);
+      }
+
+      function drawSign() {
+        px(212, 244, 3, 8, "#5a3a22"); px(280, 244, 3, 8, "#5a3a22");
+        px(184, 250, 124, 14, "#6e4520");
+        px(184, 250, 124, 2, "#8a5a2b");
+        px(187, 253, 2, 2, "#3a2614"); px(303, 253, 2, 2, "#3a2614");
+        ctx.font = "6px 'Press Start 2P', monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#2a1a0c";
+        ctx.fillText("GASCA CUTZOO", 247, 260);
+        ctx.fillStyle = "#ffe9b8";
+        ctx.fillText("GASCA CUTZOO", 246, 259);
+      }
+
+      function drawScene(t, dt) {
+        drawSky(t);
+        drawHills();
+        for (var i = 0; i < houses.length; i++) drawHouse(houses[i], t, i);
+        drawGround(t);
+        drawTree(t);
+        drawLamp(14, t); drawLamp(312, t);
+        drawSnowman();
+
+        /* Colindatorii, cu balans usor */
+        for (var c = 0; c < CAROLERS.length; c++) {
+          var car = CAROLERS[c];
+          var bob = Math.round(Math.sin(t * 2.2 + car.ph) * 1);
+          ctx.drawImage(car.img, car.x, GROUND - 16 + bob);
+        }
+        /* Note muzicale de la colindatori */
+        noteTimer -= dt;
+        if (noteTimer <= 0) {
+          noteTimer = 0.55;
+          var src = CAROLERS[Math.floor(Math.random() * CAROLERS.length)];
+          notes.push({ x: src.x + 6, y: GROUND - 20, life: 0, c: ["#ffd94d", "#ffffff", "#ff8ac2"][Math.floor(Math.random() * 3)], ph: Math.random() * 6.28 });
+        }
+        for (var n = notes.length - 1; n >= 0; n--) {
+          var nt = notes[n]; nt.life += dt; nt.y -= 11 * dt; nt.x += Math.sin(nt.life * 3 + nt.ph) * 6 * dt;
+          if (nt.life > 2.6) { notes.splice(n, 1); continue; }
+          drawNote(nt.x, nt.y, nt.c, Math.min(1, (2.6 - nt.life) / 0.8));
+        }
+
+        /* Gașca CUTZOO langa brad (prim-plan, scara 2x) */
+        ctx.drawImage(RADU, 188, GROUND - 48, 40, 48);
+        ctx.drawImage(SOFIA, 232, GROUND - 48, 32, 48);
+        ctx.drawImage(VLAD, 268, GROUND - 48, 32, 48);
+        label("Radu", 208, GROUND - 52, 6);
+        label("Sofia", 248, GROUND - 52, 6);
+        label("Vlad", 284, GROUND - 52, 6);
+
+        /* Muse pluteste deasupra gastii, cu scantei */
+        var museY = 148 + Math.sin(t * 1.5) * 3;
+        var mg = ctx.createRadialGradient(246, museY + 16, 2, 246, museY + 16, 32);
+        mg.addColorStop(0, "rgba(160,130,255,0.40)"); mg.addColorStop(1, "rgba(160,130,255,0)");
+        ctx.fillStyle = mg; ctx.fillRect(214, museY - 16, 64, 64);
+        ctx.drawImage(MUSE, 232, Math.round(museY), 28, 32);
+        label("Muse", 246, museY - 5, 6);
+        sparkTimer -= dt;
+        if (sparkTimer <= 0) {
+          sparkTimer = 0.22;
+          sparks.push({ x: 246 + (Math.random() * 52 - 26), y: museY + Math.random() * 30 - 2, life: 0 });
+        }
+        for (var sp = sparks.length - 1; sp >= 0; sp--) {
+          var sk = sparks[sp]; sk.life += dt; sk.y -= 4 * dt;
+          if (sk.life > 0.9) { sparks.splice(sp, 1); continue; }
+          ctx.globalAlpha = 1 - sk.life / 0.9;
+          px(sk.x, sk.y, 1, 1, "#ffe066"); px(sk.x - 1, sk.y, 1, 1, "#ffe066"); px(sk.x + 1, sk.y, 1, 1, "#ffe066");
+          px(sk.x, sk.y - 1, 1, 1, "#ffe066"); px(sk.x, sk.y + 1, 1, 1, "#ffe066");
+          ctx.globalAlpha = 1;
+        }
+
+        drawSign();
+
+        /* Mos Craciun traverseaza cerul */
+        if (!santa.active) {
+          santa.wait -= dt;
+          if (santa.wait <= 0) { santa.active = true; santa.x = -110; }
+        } else {
+          santa.x += 52 * dt;
+          if (Math.random() < 0.5) trail.push({ x: santa.x - 2, y: 52 + Math.random() * 6, life: 0 });
+          if (santa.x > W + 20) { santa.active = false; santa.wait = 9 + Math.random() * 7; }
+        }
+        for (var tr = trail.length - 1; tr >= 0; tr--) {
+          var tp = trail[tr]; tp.life += dt;
+          if (tp.life > 1.1) { trail.splice(tr, 1); continue; }
+          ctx.globalAlpha = 1 - tp.life / 1.1;
+          px(tp.x, tp.y, 1, 1, "#ffe066");
+          ctx.globalAlpha = 1;
+        }
+        if (santa.active) drawSanta(t);
+
+        /* Fum din cosuri */
+        smokeTimer -= dt;
+        if (smokeTimer <= 0) {
+          smokeTimer = 0.5;
+          var ch = chimneys[Math.floor(Math.random() * chimneys.length)];
+          smokes.push({ x: ch.x, y: ch.y, life: 0 });
+        }
+        for (var sm = smokes.length - 1; sm >= 0; sm--) {
+          var skm = smokes[sm]; skm.life += dt; skm.y -= 7 * dt; skm.x += 3 * dt;
+          if (skm.life > 2.4) { smokes.splice(sm, 1); continue; }
+          var sz = 2 + Math.floor(skm.life * 2);
+          ctx.globalAlpha = 0.35 * (1 - skm.life / 2.4);
+          px(skm.x, skm.y, sz, sz, "#aab4c8");
+          ctx.globalAlpha = 1;
+        }
+
+        /* Ninsoare */
+        for (var f2 = 0; f2 < flakes.length; f2++) {
+          var fl2 = flakes[f2];
+          fl2.y += fl2.sp * dt;
+          fl2.x += Math.sin(t * 1.2 + fl2.ph) * 7 * dt;
+          if (fl2.y > H) { fl2.y = -2; fl2.x = Math.random() * W; }
+          if (fl2.x > W) fl2.x = 0; if (fl2.x < 0) fl2.x = W;
+          px(fl2.x, fl2.y, fl2.r, fl2.r, "#ffffff");
+        }
+      }
+
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var lastTs = 0;
+      function frame(ts) {
+        var t = ts / 1000;
+        var dt = Math.min(0.05, t - (lastTs || t));
+        lastTs = t;
+        drawScene(t, dt);
+        if (!reduced) requestAnimationFrame(frame);
+      }
+      if (reduced) { drawScene(1.6, 0); } else { requestAnimationFrame(frame); }
+
+      /* ============ MUZICA 8-BIT (WebAudio, fara fisiere) ============ */
+      var NOTE_IDX = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
+      function freq(name) {
+        var m = /^([A-G]#?b?)(\d)$/.exec(name);
+        if (!m) return 440;
+        var midi = 12 * (parseInt(m[2], 10) + 1) + NOTE_IDX[m[1]];
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+      function parseSeq(str) {
+        return str.trim().split(/\s+/).map(function (tok) {
+          var parts = tok.split(":");
+          return { n: parts[0], d: parseFloat(parts[1]) };
+        });
+      }
+      var SONGS = [
+        {
+          title: "Jingle Bells", bpm: 152,
+          mel: "E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1 D4:1 E4:4 F4:1 F4:1 F4:1 F4:1 F4:1 E4:1 E4:1 E4:1 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1 D4:1 E4:4 F4:1 F4:1 F4:1 F4:1 F4:1 E4:1 E4:1 E4:1 E4:1 D4:1 D4:1 E4:1 C4:4",
+          bass: "C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 F3:2 C3:2 C3:2 G3:2 G3:2 D3:2 C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 F3:2 C3:2 C3:2 G3:2 G3:2 D3:2 C3:2 G3:2"
+        },
+        {
+          title: "Noapte de vis (Silent Night)", bpm: 96,
+          mel: "G4:1.5 A4:0.5 G4:1 E4:3 G4:1.5 A4:0.5 G4:1 E4:3 D5:1.5 D5:0.5 B4:1 B4:3 C5:1.5 C5:0.5 G4:1 G4:3 A4:1.5 A4:0.5 C5:1 B4:1.5 A4:0.5 G4:1 A4:1.5 G4:0.5 E4:1 E4:3 A4:1.5 A4:0.5 C5:1 B4:1.5 A4:0.5 G4:1 A4:1.5 G4:0.5 E4:1 E4:3 D5:1.5 D5:0.5 F5:1 D5:1.5 B4:0.5 C5:1 C5:3 C5:1.5 G4:0.5 E4:1 G4:1.5 F4:0.5 D4:1 C4:3",
+          bass: "C3:3 C3:3 C3:3 C3:3 G3:3 G3:3 C3:3 C3:3 F3:3 C3:3 C3:3 C3:3 F3:3 C3:3 C3:3 C3:3 G3:3 G3:3 C3:3 C3:3 G3:3 C3:3"
+        },
+        {
+          title: "Deck the Halls", bpm: 138,
+          mel: "C5:1 B4:0.5 A4:0.5 G4:1 F4:1 G4:1 A4:1 F4:2 G4:1 A4:1 B4:1 A4:1 G4:0.5 F4:0.5 E4:1 F4:2 E4:1 D4:1 E4:1 F4:1 D4:1 E4:1 F4:1 G4:1 C5:1 B4:0.5 A4:0.5 G4:1 F4:1 G4:1 F4:1 E4:1 D4:1 C4:1",
+          bass: "C3:2 G3:2 F3:2 C3:2 C3:2 G3:2 G3:2 D3:2 C3:2 G3:2 G3:2 D3:2 C3:2 G3:2 C3:2 G3:2"
+        },
+        {
+          title: "We Wish You a Merry Christmas", bpm: 126,
+          mel: "G4:1 C5:1 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:2 D5:1 D5:1 D5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:2 G4:1 G4:1 E5:1 E5:1 F5:1 E5:0.5 D5:0.5 C5:0.5 A4:0.5 A4:1 G4:1 B4:1 A4:1 G4:1",
+          bass: "G2:3 C3:3 D3:3 G2:3 C3:3 G2:3 C3:3 G2:3"
+        }
+      ];
+
+      var playBtn = document.getElementById("playBtn");
+      var prevBtn = document.getElementById("prevBtn");
+      var nextBtn = document.getElementById("nextBtn");
+      var songName = document.getElementById("songName");
+      var volEl = document.getElementById("vol");
+
+      var audio = { ctx: null, master: null, playing: false, idx: 0, timer: null, mel: [], bass: [], mi: 0, bi: 0, melT: 0, bassT: 0 };
+
+      function showTitle() { songName.innerHTML = "&#9834; " + SONGS[audio.idx].title; }
+      function loadSong(i) {
+        audio.idx = ((i % SONGS.length) + SONGS.length) % SONGS.length;
+        var s = SONGS[audio.idx];
+        audio.mel = parseSeq(s.mel);
+        audio.bass = parseSeq(s.bass);
+        audio.mi = 0; audio.bi = 0;
+        if (audio.ctx) { audio.melT = audio.ctx.currentTime + 0.08; audio.bassT = audio.melT; }
+        showTitle();
+      }
+      function tone(f, t, dur, type, vol) {
+        var o = audio.ctx.createOscillator();
+        var g = audio.ctx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.setValueAtTime(vol * 0.72, t + Math.max(0.02, dur - 0.05));
+        g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audio.master);
+        o.start(t); o.stop(t + dur + 0.03);
+      }
+      function tick() {
+        if (!audio.ctx) return;
+        var ahead = audio.ctx.currentTime + 0.18;
+        var spb = 60 / SONGS[audio.idx].bpm;
+        while (audio.mi < audio.mel.length && audio.melT < ahead) {
+          var ev = audio.mel[audio.mi];
+          if (ev.n !== "R") tone(freq(ev.n), audio.melT, ev.d * spb * 0.92, "square", 0.15);
+          audio.melT += ev.d * spb; audio.mi++;
+        }
+        while (audio.bi < audio.bass.length && audio.bassT < ahead) {
+          var bv = audio.bass[audio.bi];
+          if (bv.n !== "R") tone(freq(bv.n), audio.bassT, bv.d * spb * 0.95, "triangle", 0.22);
+          audio.bassT += bv.d * spb; audio.bi++;
+        }
+        if (audio.mi >= audio.mel.length && audio.bi >= audio.bass.length &&
+            audio.ctx.currentTime >= Math.max(audio.melT, audio.bassT) - 0.05) {
+          loadSong(audio.idx + 1);
+        }
+      }
+      function updatePlayBtn() {
+        playBtn.innerHTML = audio.playing ? "&#10074;&#10074; PAUZA" : "&#9654; PLAY";
+      }
+      function startMusic() {
+        if (!audio.ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          audio.ctx = new AC();
+          audio.master = audio.ctx.createGain();
+          audio.master.gain.value = parseFloat(volEl.value);
+          audio.master.connect(audio.ctx.destination);
+          loadSong(audio.idx);
+        }
+        if (audio.ctx.state === "suspended") audio.ctx.resume();
+        audio.playing = true;
+        clearInterval(audio.timer);
+        audio.timer = setInterval(tick, 40);
+        updatePlayBtn();
+      }
+      function stopMusic() {
+        audio.playing = false;
+        clearInterval(audio.timer);
+        if (audio.ctx) audio.ctx.suspend();
+        updatePlayBtn();
+      }
+      playBtn.addEventListener("click", function () { audio.playing ? stopMusic() : startMusic(); });
+      nextBtn.addEventListener("click", function () { loadSong(audio.idx + 1); });
+      prevBtn.addEventListener("click", function () { loadSong(audio.idx - 1); });
+      volEl.addEventListener("input", function () { if (audio.master) audio.master.gain.value = parseFloat(volEl.value); });
+      canvas.addEventListener("click", function () { if (!audio.playing) startMusic(); });
+      showTitle();
+    </script>
+  </body>
+</html>
