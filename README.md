@@ -17,7 +17,9 @@ Press **PLAY** and leave it running in the background.
 
 ## ▶️ How to open it
 
-Open `index.html` in your browser — it works on your phone too, no install needed.
+▶️ **Play it live:** https://encryption-enchanter.github.io/cutzoo-craciun-8bit/
+
+No install, no account — it runs right in your browser, on your phone too. Prefer offline? Download `index.html` from this repo and open it in any browser.
 
 ---
 
