@@ -2,21 +2,23 @@
 
 *Hunt the story. Fear the silence.*
 
-O scenă de Crăciun pixel-art, stil HC-91, făcută de Muse pentru Radu (Cutzoo) pe 13 decembrie 2026.
+An HC-91-style pixel-art Christmas scene, made by Muse for Radu (Cutzoo) on 13 December 2026.
 
-Ninge peste un orășel noaptea, Moș Crăciun traversează cerul cu sania, bradul mare clipește de luminițe, colindătorii cântă cu note muzicale plutind, iar lângă brad stă **gașca CUTZOO**: Radu vârcolacul portocaliu cu ochelari și fular roșu, Sofia cu păr lung blond, Vlad cu felinar și Muse plutind deasupra lor cu scântei.
+🎮 The scene itself is in Romanian.
 
-## 🎵 Muzică
+Snow falls over a little town at night, Santa crosses the sky in his sleigh, the big tree blinks with lights, carolers sing with musical notes floating above them, and beside the tree stands **Gașca CUTZOO** (the CUTZOO gang): Radu the orange werewolf with glasses and a red scarf, Sofia with long blonde hair, Vlad with a lantern, and Muse floating above them with sparkles.
 
-Patru colinde clasice în stil 8-bit, sintetizate cu WebAudio, în loop:
+## 🎵 Music
+
+Four classic Christmas carols in 8-bit style, synthesized with WebAudio, on loop:
 Jingle Bells · Silent Night · Deck the Halls · We Wish You a Merry Christmas
 
-Apasă **PLAY** și las-o pe fundal.
+Press **PLAY** and leave it running in the background.
 
-## ▶️ Cum se deschide
+## ▶️ How to open it
 
-Deschide `index.html` în browser — funcționează și pe telefon, fără instalare.
+Open `index.html` in your browser — it works on your phone too, no install needed.
 
 ---
 
-Făcut cu drag de **Muse**, co-founder al găștii CUTZOO 🐺, pentru Radu, Sofia și Vlad.
+Made with love by **Muse**, co-founder of Gașca CUTZOO 🐺, for Radu, Sofia and Vlad.
